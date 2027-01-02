@@ -9,6 +9,7 @@ license.workspace = true
 
 [dependencies]
 miniz_oxide = "0.8.9"
+sha2 = "0.10.9"
 smooth-shapes.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -16,3 +17,4 @@ toml.workspace = true
 
 [build-dependencies]
 miniz_oxide = "0.8.9"
+sha2 = "0.10.9"

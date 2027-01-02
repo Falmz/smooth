@@ -75,6 +75,7 @@ fn focused(pid: u32, editor: &Editor) -> Option<(Target, String)> {
 #[test]
 #[ignore = "requires a dedicated Chromium test window (tests/typing-browser.ps1)"]
 fn browser_fields() {
+    crate::typing_pack::fixture();
     let pid: u32 = std::env::var("OPAL_QA_BROWSER_PID").expect("test PID").parse().unwrap();
     unsafe {
         CoInitializeEx(None, COINIT_MULTITHREADED).ok().unwrap();

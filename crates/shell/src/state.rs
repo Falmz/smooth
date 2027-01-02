@@ -259,6 +259,7 @@ pub enum Act {
     EventDelete(usize),
     Field(Field),
     Submit(Field),
+    DownloadTyping,
     TypingPane(TypingPane),
     Slide(Slide),
     Result(usize),
@@ -545,6 +546,7 @@ pub struct State {
     pub day: Date,
     pub month: bool,
     pub drafts: BTreeMap<Field, TextBox>,
+    pub typing_pack: crate::typing_pack::Status,
     pub typing_pane: TypingPane,
     pub typing_keys: Vec<(char, f32)>,
     pub typing_result: String,
@@ -641,6 +643,7 @@ impl State {
             day: Date::of(now),
             month: false,
             drafts: Default::default(),
+            typing_pack: crate::typing_pack::Status::Unchecked,
             typing_pane: TypingPane::default(),
             typing_keys: Vec::new(),
             typing_result: String::new(),
@@ -682,6 +685,9 @@ impl State {
     pub fn preview_typing(&mut self) {
         self.typing_keys.clear();
         self.typing_result.clear();
+        if self.typing_pack != crate::typing_pack::Status::Ready {
+            return;
+        }
         let text = self.draft(Field::TypingDemo).to_owned();
         if text.is_empty() {
             return;
@@ -940,6 +946,10 @@ mod tests {
         let mut st = State::new(Config::default(), os::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, language: smooth_core::config::Lang::Ru, accent: None });
         let saved = st.cfg.clone();
         st.drafts.insert(Field::TypingDemo, TextBox::new("Спас"));
+        st.preview_typing();
+        assert!(st.typing_result.is_empty() && st.typing_keys.is_empty());
+        crate::typing_pack::fixture();
+        st.typing_pack = crate::typing_pack::Status::Ready;
         st.preview_typing();
         assert_eq!(st.typing_result, "Спасибо");
         assert!(!st.typing_keys.is_empty());

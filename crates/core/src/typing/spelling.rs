@@ -661,6 +661,10 @@ impl Engine {
     /// Apply word and sentence changes as one reversible edit. Keep the original
     /// suffix literal so the editor can reject it if the caret or text has moved.
     pub fn correct(&mut self, text: &str, cfg: &Typing) -> Option<Fix> {
+        #[cfg(opal_packed)]
+        if !crate::packed::ready() {
+            return None;
+        }
         let review = std::mem::take(&mut self.review);
         if cfg.layout {
             if let Some(part) = text

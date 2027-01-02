@@ -23,6 +23,7 @@ mod surface;
 mod take;
 mod typing;
 mod typing_fx;
+mod typing_pack;
 mod ui;
 mod uia;
 mod update;
@@ -81,6 +82,10 @@ fn main() {
     }
     if first == "--typing-check" {
         // This diagnostic must not load a profile, start the shell or register for keystrokes.
+        if typing_pack::load() != typing_pack::Status::Ready {
+            eprintln!("Opal Typing is not installed or needs repair. Open Settings > Opal Typing.");
+            std::process::exit(2);
+        }
         if let Err(e) = smooth_core::typing_check::run(std::io::stdin().lock(), std::io::stdout().lock()) {
             eprintln!("{e}");
             std::process::exit(2);

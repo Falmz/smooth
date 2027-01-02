@@ -65,6 +65,7 @@ pub enum Msg {
     Release(crate::update::Answer),
     /// How much of the new version is here, 0–1.
     Fetched(f32),
+    TypingPack(crate::typing_pack::Status),
     /// A verified file is ready. Automatic installs wait for an idle desktop.
     Prepared(Result<(), String>, bool),
     /// The threads of T3 Code, if they could be read.

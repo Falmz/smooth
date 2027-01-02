@@ -177,6 +177,10 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
     Some(vec![match name {
         "bar" => return Some(vec![]),
         "settings-typing" | "settings-typing-rules" | "settings-typing-hints" | "settings-typing-keys" | "settings-typing-personal" | "settings-typing-reset" => {
+            st.typing_pack = crate::typing_pack::load();
+            if st.typing_pack != crate::typing_pack::Status::Ready {
+                return Some(vec![What::Settings(Page::Typing)]);
+            }
             st.cfg.typing.enabled = true;
             st.typing_pane = match name {
                 "settings-typing-rules" => TypingPane::Rules,

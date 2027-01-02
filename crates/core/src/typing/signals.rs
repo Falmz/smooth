@@ -1,5 +1,9 @@
 use super::context;
 use super::Index;
+#[cfg(opal_packed)]
+use crate::packed::bytes as model_bytes;
+#[cfg(not(opal_packed))]
+use std::include_bytes as model_bytes;
 use std::sync::OnceLock;
 
 // Per-language metadata. Only common words enter the second pass.
@@ -45,7 +49,7 @@ fn vecs(rank: u32, en: bool) -> &'static [u8; 56] {
     if rank == 0 || rank > 50000 {
         return &[0; 56];
     }
-    let data = if en { include_bytes!("en.vec") } else { include_bytes!("ru.vec") };
+    let data = if en { model_bytes!("en.vec") } else { model_bytes!("ru.vec") };
     &data.as_chunks::<56>().0[rank as usize - 1]
 }
 fn dot(a: &[u8; 56], i: usize, b: &[u8; 56], j: usize) -> f32 {
@@ -152,7 +156,7 @@ pub(super) fn rows(before: &str, prefix: &str, mut apply: impl FnMut(&'static st
             similar = similar.max(dot(p.factor, 0, word_vectors, 0) + dot(p.factor, 28, word_vectors, 28));
         }
         // Each table holds 50k class IDs, 50k densities and two 224x224 transition tables.
-        let classes = if en { include_bytes!("en.pos") } else { include_bytes!("ru.pos") };
+        let classes = if en { model_bytes!("en.pos") } else { model_bytes!("ru.pos") };
         let j = word.rank as usize - 1;
         let target = classes[j] as usize;
         let density = classes[j + 50000] as f32;

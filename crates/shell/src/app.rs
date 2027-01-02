@@ -376,6 +376,9 @@ impl App {
         a.windows();
         a.build()?;
         a.take_over();
+        if a.st.cfg.typing.enabled {
+            a.typing_package(false);
+        }
         // Everything else arrives while the bar is already there.
         wins::watch(a.link.post(Msg::Windows));
         os::privacy::watch(a.link.post(Msg::InUse));
@@ -1178,6 +1181,16 @@ impl App {
                 self.limits();
             }
             Msg::Release(a) => self.newest(a),
+            Msg::TypingPack(status) => {
+                use crate::typing_pack::Status;
+                st.typing_pack = status;
+                self.dirty |= topic::VIEW;
+                if status == Status::Ready {
+                    self.configure_keyboard();
+                } else if matches!(status, Status::Missing | Status::Invalid) && st.cfg.typing.enabled && self.panel() != Some(&What::Settings(Page::Typing)) {
+                    self.say("Opal Typing", tr("Download the language pack in Settings → Opal Typing."));
+                }
+            }
             Msg::Fetched(v) => {
                 if matches!(st.update.stage, Stage::Fetching(_)) {
                     st.update.stage = Stage::Fetching(v);
@@ -1429,9 +1442,13 @@ impl App {
         self.look_around();
     }
 
+    fn typing_enabled(&self) -> bool {
+        self.st.typing_pack == crate::typing_pack::Status::Ready && self.st.cfg.typing.enabled && !self.run.trial && !self.run.hands_off && !self.game
+    }
+
     fn typing(&self) {
         let c = &self.st.cfg;
-        if c.typing.enabled && !self.run.trial && !self.run.hands_off && !self.game {
+        if self.typing_enabled() {
             crate::typing::configure(&c.typing, &c.games.exes, self.st.pal, self.motion.reduced, self.link.post(Msg::LearnedWord));
         } else {
             crate::typing::stop();
@@ -1442,8 +1459,7 @@ impl App {
         !self.run.trial && self.st.cfg.general.replace_taskbar && self.failed < GIVE_BACK
     }
 
-    /// Hide the taskbar, take the keys: whatever the settings say.
-    pub fn take_over(&mut self) {
+    fn configure_keyboard(&self) {
         let g = &self.st.cfg.general;
         let on = !self.run.trial;
         keys::WIN.store(on && g.win_key, Relaxed);
@@ -1453,11 +1469,18 @@ impl App {
         let clips = g.clips_key && self.st.cfg.feeds.clipboard;
         keys::CLIPS.store(on && clips, Relaxed);
         self.typing();
-        if on && !self.game && (g.win_key || g.alt_tab || g.media_keys || clips || self.st.cfg.typing.enabled) {
+        if on && !self.game && (g.win_key || g.alt_tab || g.media_keys || clips || self.typing_enabled()) {
             keys::start(self.link.post(Msg::Key));
         } else {
             keys::stop();
         }
+    }
+
+    /// Hide the taskbar, take the keys: whatever the settings say.
+    pub fn take_over(&mut self) {
+        self.configure_keyboard();
+        let g = &self.st.cfg.general;
+        let on = !self.run.trial;
         if on && g.replace_taskbar {
             taskbar::hide();
             self.after(Tick::Cover, 500);
@@ -1809,6 +1832,9 @@ impl App {
     }
     /// Have ready what a panel is going to show.
     fn prepare(&mut self, w: &What) {
+        if *w == What::Settings(Page::Typing) {
+            self.typing_package(false);
+        }
         self.st.mixer = false;
         let watch = matches!(w, What::Quick(Quick::Sound));
         let _ = self.to.audio.send(audio::Cmd::Watch(watch));

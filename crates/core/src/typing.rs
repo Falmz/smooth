@@ -239,6 +239,10 @@ impl Engine {
 
     /// The text includes all separators already typed. The returned tail has no trailing space.
     pub fn predict(&mut self, text: &str, cfg: &Typing) -> Prediction {
+        #[cfg(opal_packed)]
+        if !crate::packed::ready() {
+            return Prediction::default();
+        }
         let Some((before, typed)) = split(text) else { return Prediction::default() };
         if (typed.is_empty() && !cfg.phrases) || (!typed.is_empty() && !personal(typed)) || typed.chars().skip(1).any(char::is_uppercase) || text.trim().is_empty() {
             return Prediction::default();

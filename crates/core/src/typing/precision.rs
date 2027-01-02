@@ -1,17 +1,19 @@
 //! Offline confidence estimation for Russian and English word completion.
 //! The learner and source corpora are only used at generation time.
 use super::context;
+#[cfg(opal_packed)]
+use crate::packed::bytes as model_bytes;
 use crate::typing::{common_completion, completion};
+#[cfg(not(opal_packed))]
+use std::include_bytes as model_bytes;
 
 #[path = "network.rs"]
 mod network;
 
-const TREES: &[u8] = include_bytes!("rank.bin");
-
 // A tree is stored in preorder. Nodes have a u16 feature index, a u16
 // offset to the right branch and a little-endian f32 split or leaf value.
 fn probability(features: &[f32; 55]) -> f32 {
-    let mut model = TREES;
+    let mut model = model_bytes!("rank.bin");
     let mut sum = 0.;
     while !model.is_empty() {
         let bytes = u32::from_le_bytes(model[..4].try_into().unwrap()) as usize;
@@ -34,7 +36,7 @@ fn probability(features: &[f32; 55]) -> f32 {
 }
 
 fn prior(en: bool, rank: u32, standalone: bool) -> f32 {
-    let weights = if en { include_bytes!("en.weights") } else { include_bytes!("ru.weights") };
+    let weights = if en { model_bytes!("en.weights") } else { model_bytes!("ru.weights") };
     let j = (rank as usize - 1) * 4 + if standalone { 0 } else { 2 };
     u16::from_le_bytes(weights[j..j + 2].try_into().unwrap()) as f32 / 1024.
 }
@@ -43,9 +45,9 @@ fn prior(en: bool, rank: u32, standalone: bool) -> f32 {
 // following that table for each lexical ID describes sentence openings.
 fn calibration(en: bool) -> &'static [u8] {
     if en {
-        include_bytes!("en_completion.bin")
+        model_bytes!("en_completion.bin")
     } else {
-        include_bytes!("ru_completion.bin")
+        model_bytes!("ru_completion.bin")
     }
 }
 
@@ -356,7 +358,7 @@ mod tests {
 
     #[test]
     fn embedded_trees_have_valid_branches_and_features() {
-        let mut bytes = TREES;
+        let mut bytes = model_bytes!("rank.bin");
         let mut count = 0;
         while !bytes.is_empty() {
             let size = u32::from_le_bytes(bytes[..4].try_into().unwrap()) as usize;
@@ -383,8 +385,7 @@ mod tests {
 
     #[test]
     fn lookup_tables_cover_every_common_word() {
-        for (vectors, classes, weights) in
-            [(include_bytes!("ru.vec"), include_bytes!("ru.pos"), include_bytes!("ru.weights")), (include_bytes!("en.vec"), include_bytes!("en.pos"), include_bytes!("en.weights"))]
+        for (vectors, classes, weights) in [(model_bytes!("ru.vec"), model_bytes!("ru.pos"), model_bytes!("ru.weights")), (model_bytes!("en.vec"), model_bytes!("en.pos"), model_bytes!("en.weights"))]
         {
             assert_eq!(vectors.len(), 50000 * 56);
             assert_eq!(classes.len(), 100000 + 2 * 224 * 224);

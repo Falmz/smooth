@@ -10,7 +10,7 @@ pub mod i18n;
 pub mod ics;
 pub mod layout;
 #[cfg(opal_packed)]
-mod packed;
+pub mod packed;
 pub mod quickadd;
 pub mod release;
 pub mod removal;

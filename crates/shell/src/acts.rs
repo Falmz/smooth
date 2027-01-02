@@ -412,6 +412,7 @@ impl App {
                 self.set_field(None);
                 self.set(|c| c.weather.town = Some(t));
             }
+            Act::DownloadTyping => self.typing_package(true),
             Act::TypingPane(p) => {
                 self.set_field(None);
                 self.st.typing_pane = p;

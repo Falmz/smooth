@@ -36,7 +36,9 @@ jobs:
             exit 0
           fi
           cp target/release/Opal.exe target/release/smooth.exe
-          gh release create "$TAG" target/release/Opal.exe target/release/smooth.exe --verify-tag --title "Opal ${TAG#v}" --notes-file notes.md
+          mapfile -t packs < <(find target/release/build -type f -name Opal-Typing.pack)
+          test "${#packs[@]}" -eq 1
+          gh release create "$TAG" target/release/Opal.exe target/release/smooth.exe "${packs[0]}" --verify-tag --title "Opal ${TAG#v}" --notes-file notes.md
           echo "created=yes" >> "$GITHUB_OUTPUT"
       - name: Publish update metadata for clients without API access
         if: steps.publish.outputs.created == 'yes'

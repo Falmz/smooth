@@ -1,11 +1,15 @@
 //! Decide between a whole word and a shared stem for short, contextual prefixes.
 //! The key distribution is independent: it still includes every plausible word.
+#[cfg(opal_packed)]
+use crate::packed::text as model_text;
 use std::collections::HashMap;
+#[cfg(not(opal_packed))]
+use std::include_str as model_text;
 use std::sync::OnceLock;
 
 fn pairs() -> &'static HashMap<&'static str, &'static str> {
     static PAIRS: OnceLock<HashMap<&str, &str>> = OnceLock::new();
-    PAIRS.get_or_init(|| include_str!("collocations.txt").lines().filter_map(|line| line.split_once('|')).collect())
+    PAIRS.get_or_init(|| model_text!("collocations.txt").lines().filter_map(|line| line.split_once('|')).collect())
 }
 
 pub(super) fn unique_tail(before: &str, prefix: &str, needs_context: bool) -> Option<&'static str> {
@@ -69,7 +73,7 @@ impl Candidate {
 /// match, leave the choice to the statistical models.
 pub(super) fn conversation(before: &str, prefix: &str) -> Option<&'static str> {
     static TABLE: OnceLock<HashMap<&str, &str>> = OnceLock::new();
-    let table = TABLE.get_or_init(|| include_str!("conversation.txt").lines().filter_map(|s| s.split_once('|')).collect());
+    let table = TABLE.get_or_init(|| model_text!("conversation.txt").lines().filter_map(|s| s.split_once('|')).collect());
     let mut it = before.rsplit(['\r', '\n', '.', '!', '?', '…']).next()?.split_whitespace().rev().map(|w| w.trim_matches([',', '"', '«', '»', '(', ')', ':']).to_lowercase());
     let last = it.next()?;
     let lead = format!("{} {last}", it.next()?);

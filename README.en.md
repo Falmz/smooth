@@ -117,6 +117,10 @@ To run the editor on its own, use `.\Opal.exe --edit` in PowerShell. You can pas
 
 ## Opal Typing
 
+Choose **Settings → Opal Typing → Download pack**. Opal downloads the Russian and English language data from GitHub (about 47 MiB), verifies SHA-256 and loads it without a restart. The data file `Opal-Typing.pack` lives alongside your settings. No separate program is required. Screenshot OCR also works without this pack.
+
+If Typing was enabled before the update, it resumes after installation. Your personal dictionary and exclusions are preserved. On a fresh installation, typing in other apps stays off until you enable it.
+
 Open **Settings → Opal Typing → Try it**, enter `руддщ` and press Enter to see “Hello”. Try “Thank you ” with a space at the end. The keyboard highlights likely next characters. Practice works with the module off and clears when you leave the page.
 
 <p align="center"><img src="docs/images/typing-en.png" width="760" alt="Opal Typing practice field and keyboard highlighting likely next letters"></p>

@@ -2,7 +2,13 @@
 //! frequency ranks. The first 50,001 counts are followed by the input
 //! embeddings (words, then suffixes) and output embeddings (words only).
 use super::context;
-const DATA: &[u8] = include_bytes!("ru_network.bin");
+#[cfg(opal_packed)]
+use crate::packed::bytes as model_bytes;
+#[cfg(not(opal_packed))]
+use std::include_bytes as model_bytes;
+fn data() -> &'static [u8] {
+    model_bytes!("ru_network.bin")
+}
 const WORDS: usize = 50_001;
 const INPUTS: usize = WORDS + 33 * 33;
 const N: usize = 96;
@@ -15,11 +21,11 @@ fn suffix(w: &str) -> usize {
 }
 fn row(id: usize) -> (f32, &'static [u8; N]) {
     let j = WORDS * 4 + id * (N + 4);
-    let factor = f32::from_le_bytes(DATA[j..j + 4].try_into().unwrap());
-    (factor, DATA[j + 4..j + 4 + N].try_into().unwrap())
+    let factor = f32::from_le_bytes(data()[j..j + 4].try_into().unwrap());
+    (factor, data()[j + 4..j + 4 + N].try_into().unwrap())
 }
 fn freq(id: usize) -> u32 {
-    u32::from_le_bytes(DATA[4 * id..4 * id + 4].try_into().unwrap())
+    u32::from_le_bytes(data()[4 * id..4 * id + 4].try_into().unwrap())
 }
 fn vector(id: usize) -> [f32; N] {
     let (amp, vals) = row(id);
@@ -146,7 +152,7 @@ mod tests {
     use super::*;
     #[test]
     fn packed_rows_match_the_dictionary() {
-        assert_eq!(DATA.len(), WORDS * 4 + (INPUTS + WORDS) * (N + 4));
+        assert_eq!(data().len(), WORDS * 4 + (INPUTS + WORDS) * (N + 4));
         assert_eq!(freq(0), 0);
         assert!((1..WORDS).filter(|&id| freq(id) > 0).count() > 10_000);
         assert!(suffix("ёж") < INPUTS);

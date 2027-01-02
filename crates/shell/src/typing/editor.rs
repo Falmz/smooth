@@ -703,6 +703,7 @@ mod tests {
             reduced: true,
             learned: Arc::new(move |w| tx.send(w).unwrap()),
         };
+        crate::typing_pack::fixture();
         let mut worker = Worker::new(options, Arc::new(Effects::new()));
         let _reset = Reset;
         keys::TYPING.store(true, SeqCst);

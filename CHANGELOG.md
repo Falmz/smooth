@@ -3,6 +3,30 @@
 What is under a version here becomes the text of its release, and what the program shows before it updates. So it is written for
 those who use Opal: what they will notice, in plain words.
 
+## 0.7.26
+
+### Русский
+
+**Opal Typing теперь можно скачать отдельно из настроек.**
+
+- Базовая загрузка Opal стала меньше. Языковые модели и словари подсказок вынесены в отдельный пакет данных.
+- Откройте «Настройки → Opal Typing» и нажмите «Скачать пакет». Opal покажет ход загрузки, проверит файл и подключит подсказки без перезапуска. Отдельный EXE не нужен.
+- Если вы пользовались Opal Typing до обновления, скачайте пакет один раз. Личный словарь, исключения и настройки сохранятся. Подсказки и исправления работают без интернета.
+- Снимки, распознавание текста и запись экрана доступны без установки пакета.
+
+Обновитесь через **Настройки → О программе** или [скачайте Opal.exe](https://github.com/Falmz/Opal/releases/download/v0.7.26/Opal.exe).
+
+### English
+
+**Opal Typing is now an optional download in Settings.**
+
+- The main download is smaller. Prediction dictionaries and language models now come in a separate data pack.
+- Choose “Settings → Opal Typing → Download pack”. Opal shows download progress, verifies the file and loads it without a restart. No separate executable is required.
+- If you already use Opal Typing, download the pack once after updating. Your personal dictionary, exclusions and settings are preserved. Suggestions and corrections work offline.
+- Screenshots, text recognition and screen recording work without the pack.
+
+Update in **Settings → About** or [download Opal.exe](https://github.com/Falmz/Opal/releases/download/v0.7.26/Opal.exe).
+
 ## 0.7.25
 
 ### Русский

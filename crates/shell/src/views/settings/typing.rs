@@ -1,7 +1,11 @@
 //! Opal Typing settings and an isolated practice area.
 use super::*;
+use crate::typing_pack::Status;
 
 pub(super) fn header(ui: &mut Ui, head: &mut Rect, a: &mut Rect) {
+    if ui.st.typing_pack != Status::Ready {
+        return;
+    }
     let on = ui.st.cfg.typing.enabled;
     let label = if head.w > 365.0 {
         tr("Enable in apps")
@@ -36,7 +40,50 @@ pub(super) fn header(ui: &mut Ui, head: &mut Rect, a: &mut Rect) {
     a.cut_top(2.0);
 }
 
+fn installer(l: &mut List) {
+    let status = l.ui.st.typing_pack;
+    let size = format!("{:.1} {}", smooth_core::packed::SIZE as f32 / 1048576.0, tr("MiB"));
+    l.note(tr("Get word suggestions, spelling corrections and automatic keyboard layout switching in Russian and English."));
+    let title = tr("Russian and English");
+    let sub = format!("{} · {size}", tr("Language pack"));
+    match status {
+        Status::Checking | Status::Unchecked => l.note(tr("Checking the language pack…")),
+        Status::Downloading(percent) => {
+            if let Some(r) = l.row(title, &sub, 72.0) {
+                let ui = &mut l.ui;
+                ui.right(&format!("{percent}%"), r, 13.0, 600, ui.c.text);
+                let track = rect(r.x, r.bottom() - 5.0, r.w, 3.0);
+                ui.material(track, 1.5, ui.c.track);
+                if percent > 0 {
+                    ui.material(rect(track.x, track.y, track.w * percent as f32 / 100.0, track.h), 1.5, ui.c.accent);
+                }
+            }
+        }
+        Status::Ready => (),
+        _ => {
+            let label = if status == Status::Missing { tr("Download pack") } else { tr("Try again") };
+            l.button(title, &sub, label, Act::DownloadTyping);
+            match status {
+                Status::Failed => l.note(tr("Could not download from GitHub. Check your connection and try again.")),
+                Status::Invalid => l.note(tr("The language pack is damaged or incompatible. Download it again.")),
+                Status::StorageError => l.note(tr("Could not save the language pack. Check free space and folder permissions.")),
+                _ => (),
+            }
+        }
+    }
+    l.section(tr("Typing in apps"));
+    l.note(if l.ui.st.cfg.typing.enabled {
+        tr("Typing was enabled before the update. It will resume after installation with your saved settings.")
+    } else {
+        tr("Try the practice field after installation. Typing in other apps stays off until you enable it.")
+    });
+    l.note(tr("Opal downloads data from GitHub once. Your text stays on this PC and suggestions work offline."));
+}
+
 pub(super) fn rows(l: &mut List) {
+    if l.ui.st.typing_pack != Status::Ready {
+        return installer(l);
+    }
     let t = &l.ui.st.cfg.typing;
     match l.ui.st.typing_pane {
         TypingPane::Preview => preview(l),

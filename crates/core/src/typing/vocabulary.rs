@@ -1,5 +1,13 @@
 //! Additional vocabulary for messages, technical discussions and everyday writing.
+#[cfg(opal_packed)]
+use crate::packed::bytes as model_bytes;
+#[cfg(opal_packed)]
+use crate::packed::text as model_text;
 use std::collections::{HashMap, HashSet};
+#[cfg(not(opal_packed))]
+use std::include_bytes as model_bytes;
+#[cfg(not(opal_packed))]
+use std::include_str as model_text;
 use std::sync::OnceLock;
 
 pub(super) fn term(w: &str) -> bool {
@@ -7,7 +15,7 @@ pub(super) fn term(w: &str) -> bool {
     let (words, roots) = TERMS.get_or_init(|| {
         let mut words = HashSet::new();
         let mut roots = HashSet::new();
-        for x in include_str!("community.txt").split_whitespace() {
+        for x in model_text!("community.txt").split_whitespace() {
             words.insert(x);
             if x.is_ascii() {
                 continue;
@@ -104,7 +112,7 @@ pub(super) fn spelling(w: &str) -> Option<&'static str> {
     static MAP: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
     MAP.get_or_init(|| {
         let mut map = HashMap::new();
-        for line in include_str!("english_typos.txt").lines().chain(include_str!("orthography.txt").lines()) {
+        for line in model_text!("english_typos.txt").lines().chain(model_text!("orthography.txt").lines()) {
             let mut parts = line.split_whitespace();
             if let Some(correct) = parts.next() {
                 for error in parts {
@@ -157,7 +165,7 @@ pub(super) fn listed(word: &str) -> bool {
     if word.is_ascii() {
         return false;
     }
-    let data: &[u8] = include_bytes!("ru_titles.bin");
+    let data: &[u8] = model_bytes!("ru_titles.bin");
     let hash = word.bytes().fold(2166136261u32, |h, c| (h ^ c as u32).wrapping_mul(16777619));
     data.as_chunks::<4>().0.binary_search_by_key(&hash, |r| u32::from_le_bytes(*r)).is_ok()
 }
